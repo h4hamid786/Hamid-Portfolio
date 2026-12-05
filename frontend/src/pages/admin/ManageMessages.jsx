@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
-import "../../assets/ManageMessages.css"
+import "../../assets/ManageContact.css";
 
 const ManageMessages = () => {
     const [messages, setMessages] = useState([]);

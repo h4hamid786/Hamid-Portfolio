@@ -31,7 +31,7 @@ app.use("/api/admin",adminRouter);
 app.use("/api/skills",skillRoutes);
 app.use("/api/projects",projectRouter);
 app.use("/api/resume",resumeRouter);
-app.use("/api/contact",contactRouter)
+app.use("/api/contact",contactRouter);
 
 
 const startServer = async () => {

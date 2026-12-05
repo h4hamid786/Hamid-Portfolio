@@ -11,6 +11,7 @@ import Dashboard from "../pages/admin/Dashboard";
 import ManageSkills from "../pages/admin/ManageSkills";
 import ManageProjects from "../pages/admin/ManageProjects";
 import ManageResume from "../pages/admin/ManageResume";
+import ManageMessages from "../pages/admin/ManageMessages";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
@@ -66,6 +67,10 @@ const AppRoutes = () => {
                     <Route
                         path="resume"
                         element={<ManageResume />}
+                    />
+
+                    <Route path="messages"
+                        element={<ManageMessages />}
                     />
 
                 </Route>

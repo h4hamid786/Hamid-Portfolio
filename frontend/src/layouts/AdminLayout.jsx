@@ -38,6 +38,10 @@ const AdminLayout = () => {
                         Manage Resume
                     </NavLink>
 
+                    <NavLink to="/admin/messages">
+                        Messages
+                    </NavLink>
+
                 </nav>
 
                 <div className="sidebar-bottom">

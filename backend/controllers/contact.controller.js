@@ -1,11 +1,8 @@
 import ContactDB from "../models/contact.model.js";
-import transport from "../config/mailer.js";
 
-// SEND HIRING INQUIRY
+// SEND CONTACT MESSAGE (PUBLIC)
 export const sendContactMessage = async (req, res) => {
-
     try {
-
         const {
             name,
             email,
@@ -55,96 +52,123 @@ export const sendContactMessage = async (req, res) => {
             });
         }
 
-        // SAVE INQUIRY IN DATABASE
+        // SAVE INQUIRY
         const contact = await ContactDB.create({
-
             name: name.trim(),
-
             email: email.trim().toLowerCase(),
-
             companyName: companyName.trim(),
-
             jobRole: jobRole.trim(),
-
             subject: subject.trim(),
-
             message: message.trim()
-
         });
 
-        // SEND EMAIL TO ADMIN
-        try {
-
-            const info = await transport.sendMail({
-
-                from: `Hamid Portfolio <${process.env.EMAIL_USER}>`,
-
-                to: process.env.CONTACT_RECEIVER,
-
-                replyTo: email.trim(),
-
-                subject: `New Hiring Inquiry: ${jobRole.trim()}`,
-
-                text: `
-New Hiring Inquiry Received
-
-Recruiter Details:
-
-Name: ${name}
-Email: ${email}
-Company: ${companyName}
-Job Role: ${jobRole}
-
-Subject: ${subject}
-
-Message:
-
-${message}
-
---------------------------------
-Received through Hamid's Portfolio
-                `
-
-            });
-
-            console.log("Email sent successfully:", info.messageId);
-
-        } catch (mailError) {
-
-            console.error("Email sending failed:", mailError.message);
-
-            return res.status(201).json({
-                success: true,
-                message: "Your inquiry was received, but email notification could not be sent.",
-                emailSent: false
-            });
-
-        }
-
         return res.status(201).json({
-
             success: true,
-
             message: "Your inquiry has been submitted successfully. Thank you for contacting me!",
-
-            emailSent: true
-
+            contact
         });
 
     } catch (error) {
-
         console.error("Contact Form Error:", error.message);
 
         return res.status(500).json({
-
             success: false,
-
             message: "Failed to submit your inquiry",
-
             error: error.message
+        });
+    }
+};
 
+
+// GET ALL CONTACT MESSAGES (ADMIN)
+export const getAllContacts = async (req, res) => {
+    try {
+        const contacts = await ContactDB.find()
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            totalContacts: contacts.length,
+            contacts
         });
 
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch contact messages",
+            error: error.message
+        });
     }
+};
 
+
+// GET SINGLE CONTACT MESSAGE (ADMIN)
+export const getSingleContact = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const contact = await ContactDB.findById(id);
+
+        if (!contact) {
+            return res.status(404).json({
+                success: false,
+                message: "Contact message not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            contact
+        });
+
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid contact ID"
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch contact message",
+            error: error.message
+        });
+    }
+};
+
+
+// DELETE CONTACT MESSAGE (ADMIN)
+export const deleteContact = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const contact = await ContactDB.findByIdAndDelete(id);
+
+        if (!contact) {
+            return res.status(404).json({
+                success: false,
+                message: "Contact message not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Contact message deleted successfully"
+        });
+
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid contact ID"
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete contact message",
+            error: error.message
+        });
+    }
 };
